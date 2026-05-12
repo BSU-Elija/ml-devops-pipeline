@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Twitter Bot Detector DevOps Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Twitter Bot Detection Dashboard</h1>
+        <p>Machine Learning + DevOps + GitLab CI/CD</p>
+    </header>
+
+    <section class="cards">
+
+        <div class="card"
+             onclick="showMessage('Code pushed to GitLab repository using Git version control.')">
+            Git Push
+        </div>
+
+        <div class="card"
+             onclick="runPipelineStep('/run/install', 'Installing dependencies...')">
+            Install Dependencies
+        </div>
+
+        <div class="card"
+             onclick="runPipelineStep('/run/train', 'Training machine learning model...')">
+            Train Model
+        </div>
+
+        <div class="card"
+             onclick="runPipelineStep('/run/evaluate', 'Evaluating machine learning model...')">
+            Evaluate Model
+        </div>
+
+        <div class="card"
+             onclick="runPipelineStep('/run/tests', 'Running automated tests...')">
+            Run Tests
+        </div>
+
+        <div class="card"
+             onclick="showMessage('Artifacts saved inside models/ and outputs/ folders.')">
+            Save Artifacts
+        </div>
+
+    </section>
+
+    <div id="pipeline-message"></div>
+
+    <section class="demo-box">
+
+        <h2>Try a Bot Prediction</h2>
+
+        <form method="POST">
+
+            <label>Follower Count</label>
+            <input type="number" name="followers" required>
+
+            <label>Following Count</label>
+            <input type="number" name="following" required>
+
+            <label>Retweet Count</label>
+            <input type="number" name="retweets" required>
+
+            <label>Mention Count</label>
+            <input type="number" name="mentions" required>
+
+            <label>Verified</label>
+            <select name="verified">
+                <option value="0">No</option>
+                <option value="1">Yes</option>
+            </select>
+
+            <label>Account Age</label>
+            <input type="number" name="account_age" required>
+
+            <button type="submit">
+                Predict Account Type
+            </button>
+
+        </form>
+
+        {% if prediction %}
+
+        <div class="result">
+
+            <h2>Prediction Result</h2>
+
+            <p>{{ prediction }}</p>
+
+            {% if confidence %}
+            <p>Confidence: {{ confidence }}%</p>
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+<script>
+
+function showMessage(message) {
+
+    document.getElementById("pipeline-message").innerHTML = `
+        <div style="
+            margin-bottom:25px;
+            padding:20px;
+            background:#020617;
+            border:1px solid #22c55e;
+            border-radius:15px;
+            font-size:20px;
+            text-align:center;
+            color:white;
+        ">
+            ${message}
+        </div>
+    `;
+}
+
+function runPipelineStep(url, loadingMessage) {
+
+    document.getElementById("pipeline-message").innerHTML = `
+        <div style="
+            margin-bottom:25px;
+            padding:20px;
+            background:#020617;
+            border:1px solid #38bdf8;
+            border-radius:15px;
+            font-size:20px;
+            color:white;
+        ">
+            ${loadingMessage}
+        </div>
+    `;
+
+    fetch(url)
+
+        .then(response => response.json())
+
+        .then(data => {
+
+            const borderColor = data.success
+                ? "#22c55e"
+                : "#ef4444";
+
+            const status = data.success
+                ? "SUCCESS"
+                : "FAILED";
+
+            document.getElementById("pipeline-message").innerHTML = `
+
+                <div style="
+                    margin-bottom:25px;
+                    padding:20px;
+                    background:#020617;
+                    border:1px solid ${borderColor};
+                    border-radius:15px;
+                    color:white;
+                ">
+
+                    <h2>${status}</h2>
+
+                    <pre style="
+                        white-space:pre-wrap;
+                        background:#111827;
+                        padding:15px;
+                        border-radius:10px;
+                        overflow:auto;
+                    ">${data.output || "Command completed."}</pre>
+
+                </div>
+            `;
+        });
+}
+
+</script>
+
+</body>
+</html>

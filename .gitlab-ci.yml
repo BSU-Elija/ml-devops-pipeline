@@ -1,0 +1,40 @@
+stages:
+  - install
+  - train
+  - evaluate
+  - test
+
+install_dependencies:
+  stage: install
+  image: python:3.11
+  script:
+    - pip install -r requirements.txt
+
+train_model:
+  stage: train
+  image: python:3.11
+  script:
+    - pip install -r requirements.txt
+    - python src/train.py
+  artifacts:
+    paths:
+      - models/model.pkl
+      - outputs/
+
+evaluate_model:
+  stage: evaluate
+  image: python:3.11
+  script:
+    - pip install -r requirements.txt
+    - python src/train.py
+    - python src/evaluate.py
+  artifacts:
+    paths:
+      - outputs/evaluation_results.txt
+
+run_tests:
+  stage: test
+  image: python:3.11
+  script:
+    - pip install -r requirements.txt
+    - pytest tests/
